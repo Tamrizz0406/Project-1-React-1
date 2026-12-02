@@ -1,7 +1,7 @@
-import { Button } from "@/components/ui/button"
-import axios from "axios"
-import { useEffect, useState } from "react"
-import {useForm} from "react-hook-form"
+import { Button } from "@/components/ui/button";
+import axios from "axios";
+import { use, useEffect, useState } from "react";
+import { useForm } from "react-hook-form"
 
 
 import {
@@ -16,23 +16,35 @@ import { Field, FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
-
 const Users = () => {
     const api = "https://test-swagger-2ph6.onrender.com/users"
 
-    const [users, setUsers] = useState<any[]>([])
-
-    const [modalAdd, setModalAdd] = useState(false)
-    const [modalEdit, setModalEdit] = useState(false)
-    const [editId, setEditId] = useState("")
-
-
-
-      const addForm = useForm()
-      const editForm = useForm()
+    const [data, setData] = useState<any>([]) 
+    
+    const [modalAdd, setModalAdd] = useState(false) 
+    const [modalEdit, setModalEdit] = useState(false) 
+    const [editId, setEditId] = useState("") 
+    const addForm = useForm()
+    const editForm = useForm()
 
 
 
+
+    async function addUser(value:any) {
+        try {
+            await axios.post(api, value,{
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("token")}`,
+                }
+            })
+            getUsers() 
+            setModalAdd(false) 
+        } catch (error) {
+            console.error(error);
+            
+        }
+    }
+    
 
     async function editUser(value: any) {
     try {
@@ -57,110 +69,98 @@ const Users = () => {
     }
 }
 
-     const openEdit = (el: any) => {
-    setEditId(el.id)
-
-    editForm.reset({
-        name: el.name,
-        email: el.email,
-        role: el.role,
-        city: el.city,
-        password: ""
-    })
-
-    setModalEdit(true)
-}
 
 
+    const openEdit =(el:any)=>{
+        setEditId(el.id)
+        editForm.setValue("name",el.name)
+        editForm.setValue("email",el.email)
+        editForm.setValue("role",el.role)
+        editForm.setValue("city",el.city)
+        setModalEdit(true)
+    } 
 
-   async function addUser(value: any) {
-    try {
-         await axios.post(api, value, {
-            headers: {
-                Authorization: `Bearer ${localStorage.getItem("token")}`,
-            },
-        })
-        getUsers()
-        setModalAdd(false)
-        addForm.reset()
-
-    } catch (error) {
-        console.error(error)
-    }
-}
-
-
-
-    async function deleteUser(id:number) {
-        try {
-            await axios.delete(api+`/${id}`, {
-                headers: {
-                    Authorization: `Bearer ${localStorage.getItem("token")}`,
-                },
-            })
-            getUsers()
-        } catch (error) {
-            console.error(error);
-            
-        }
-    }
 
 
     async function getUsers() {
-        try {
-            const {data} = await axios.get(api, {
-                headers: {
-                    Authorization: `Bearer ${localStorage.getItem("token")}`,
-                },
-            })
-            setUsers(data)
-        } catch (error) {
-            console.error(error);
-            
+    try {
+      const {data} = await axios.get(api, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
         }
+      })
+      setData(data)
+    } catch (error) {
+      console.error(error);
     }
+  }
 
 
 
-
-    useEffect(()=>{
+  async function deleteUser(id:number) {
+    try {
+        await axios.delete(`${api}/${id}`,{
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem("token")}`,
+            }
+        })
         getUsers()
-    },[])
+    } catch (error) {
+        console.error(error);
+        
+    }
+  }
+
+
+
+
+  useEffect(()=>{
+    getUsers()
+  },[])
+
+
 
   return (
     <div>
-        <Button variant="secondary" className="bg-blue-400 text-white" onClick={() => { addForm.reset(); setModalAdd(true) }}>Add new User</Button>
-      <table border={1} className="w-[800px] mx-auto text-center border-2 border-gray-400 border-collapse">
-        <thead>
-            <tr className="bg-gray-200">
-                <th className="text-start p-4">name</th>
-                <th className="text-start">email</th>
-                <th className="text-start">role</th>
-                <th className="text-start">city</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {
-                users.map((e)=>{
-                    return (
-                        <tr key={e.id}>
-                            <td className="text-start p-4">{e.name}</td>
-                            <td className="text-start">{e.email}</td>
-                            <td className="text-start">{e.role}</td>
-                            <td className="text-start">{e.city}</td>
-                            <td>
-                                <Button onClick={()=> deleteUser(e.id)} variant="destructive" >
-                                    Delete
-                                </Button>
-                                <Button onClick={()=> openEdit(e)} variant="outline">Edit</Button>
-                            </td>
+        <div>
+            <Button onClick={()=>setModalAdd(true)}>Add profile</Button>
+        </div>
+     
+        <div>
+                <table className="border-2 mx-auto mt-10 p-3">
+                    <thead>
+                        <tr className="border-1 p-4">
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>City</th>
+                            <th>Actions</th>
                         </tr>
-                    )
-                })
-            }
-        </tbody>
-      </table>
+                    </thead>
+                    <tbody>
+                        {
+                            data.map((el:any)=>{
+                                return(
+                                    <tr key={el.id}>
+                                        <td>{el.name}</td>
+                                        <td>{el.email}</td>
+                                        <td>{el.role}</td>
+                                        <td>{el.city}</td>
+                                        <td>
+                                            <Button variant="destructive" onClick={()=> deleteUser(el.id)}>Delete</Button>
+                                            <Button onClick={()=> openEdit(el)}>Edit</Button>
+                                        </td>
+
+                                    </tr>
+                                )
+                            })
+                        }
+                    </tbody>
+                </table>
+            </div>
+        
+      
+
 
       <Dialog open={modalAdd} onOpenChange={setModalAdd}>
         <DialogContent className="sm:max-w-sm">
@@ -204,11 +204,11 @@ const Users = () => {
 
 
 
-      <Dialog open={modalEdit} onOpenChange={setModalEdit}>
+    <Dialog open={modalEdit} onOpenChange={setModalEdit}>
         <DialogContent className="sm:max-w-sm">
      <form onSubmit={editForm.handleSubmit(editUser)}>
           <DialogHeader>
-            <DialogTitle>Edit profile</DialogTitle>
+            <DialogTitle>edit profile</DialogTitle>
           </DialogHeader>
           <FieldGroup>
             <Field>
@@ -233,11 +233,14 @@ const Users = () => {
           </FieldGroup>
           <DialogFooter>
             <DialogClose render={<Button variant="outline">Cancel</Button>} />
-            <Button type="submit">Save</Button>
+            <Button type="submit">Save changes</Button>
           </DialogFooter>
       </form>
         </DialogContent>
     </Dialog>
+
+
+
     </div>
   )
 }
