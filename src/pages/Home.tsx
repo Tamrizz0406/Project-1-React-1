@@ -1,120 +1,103 @@
-import { useEffect, useState } from "react"
-import { useData } from "./store"
-import { Button } from "@/components/ui/button"
+import { useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import type { RootState } from './store'
+import { addTodo, deleteTodo, editTodo, checkTodo } from '@/reducers/todo'
 
 const Home = () => {
-    const { dataList, getData, deleteUser, addUser, editUser,searchUser } = useData()
+  const { data } = useSelector((store: RootState) => store.todo)
+  const dispatch = useDispatch()
 
-    const [modalAdd, setModalAdd] = useState(false)
-    const [addImage, setAddImage] = useState("")
-    const [addTitle, setAddTitle] = useState("")
-    const [addDate, setAddDate] = useState("")
-    const [addDescription, setAddDescription] = useState("")
+  const [modalAdd, setModalAdd] = useState(false)
+  const [addName, setAddName] = useState('')
 
-    const [modalEdit, setModalEdit] = useState(false)
-    const [editId, setEditId] = useState(0)
-    const [editImage, setEditImage] = useState("")
-    const [editTitle, setEditTitle] = useState("")
-    const [editDate, setEditDate] = useState("")
-    const [editDescription, setEditDescription] = useState("")
+  const [modalEdit, setModalEdit] = useState(false)
+  const [editName, setEditName] = useState('')
+  const [idx, setIdx] = useState(0)
 
+  return (
+    <div className="p-6 max-w-md mx-auto">
+      <button
+        className="bg-green-600 text-white px-4 py-2 rounded"
+        onClick={() => setModalAdd(true)}
+      >
+        Add
+      </button>
 
-    const [search, setSearch] = useState("")
-
-    useEffect(() => {
-        getData()
-    }, [])
-
-    async function addData() {
-        await addUser({
-            image: addImage,
-            title: addTitle,
-            date: addDate,
-            description: addDescription,
-        })
-        setAddImage("")
-        setAddTitle("")
-        setAddDate("")
-        setAddDescription("")
-        setModalAdd(false)
-    }
-
-    async function editData() {
-        await editUser(editId, {
-            image: editImage,
-            title: editTitle,
-            date: editDate,
-            description: editDescription,
-        })
-        setModalEdit(false)
-    }
-
-    return (
-        <div className="p-5">
-            <Button className="mb-5" onClick={() => setModalAdd(true)}>Add</Button>
-            <input className="rounded border p-2" placeholder="Search"
-                value={search}
-                onChange={(e) => {
-                 setSearch(e.target.value)
-                 searchUser(e.target.value)
-                }}
-                />
-            <div className="grid grid-cols-3 gap-10">
-                {dataList.map((el: any) => {
-                    return <div className="border-2 p-5" key={el.id}>
-                        <img className="w-[200px]" src={el.image} alt="" />
-                        <h3 className="text-xl">{el.title}</h3>
-                        <h3 className="text-xl">{el.date}</h3>
-                        <h1 className="text-xl">{el.description}</h1>
-                        <div className="mt-3 flex gap-2">
-                            <Button variant="destructive" onClick={() => deleteUser(el.id)}>Delete</Button>
-                            <Button
-                                variant="outline"
-                                onClick={() => {
-                                    setEditId(el.id)
-                                    setEditImage(el.image)
-                                    setEditTitle(el.title)
-                                    setEditDate(el.date)
-                                    setEditDescription(el.description)
-                                    setModalEdit(true)
-                                }}
-                            >
-                                Edit
-                            </Button>
-                        </div>
-                    </div>
-                })}
-            </div>
-
-            {modalAdd && (
-                <div className="fixed inset-0 flex items-center justify-center bg-black/50">
-                    <div className="flex w-96 flex-col gap-3 rounded bg-white p-5">
-                        <h2 className="text-lg font-bold">Add</h2>
-                        <input className="rounded border p-2" placeholder="Image URL" value={addImage} onChange={(e) => setAddImage(e.target.value)} />
-                        <input className="rounded border p-2" placeholder="Title" value={addTitle} onChange={(e) => setAddTitle(e.target.value)} />
-                        <input className="rounded border p-2" placeholder="Date" value={addDate} onChange={(e) => setAddDate(e.target.value)} />
-                        <input className="rounded border p-2" placeholder="Description" value={addDescription} onChange={(e) => setAddDescription(e.target.value)} />
-                        <Button onClick={addData}>Save</Button>
-                        <Button variant="outline" onClick={() => setModalAdd(false)}>Cancel</Button>
-                    </div>
-                </div>
-            )}
-
-            {modalEdit && (
-                <div className="fixed inset-0 flex items-center justify-center bg-black/50">
-                    <div className="flex w-96 flex-col gap-3 rounded bg-white p-5">
-                        <h2 className="text-lg font-bold">Edit</h2>
-                        <input className="rounded border p-2" placeholder="Image URL" value={editImage} onChange={(e) => setEditImage(e.target.value)} />
-                        <input className="rounded border p-2" placeholder="Title" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} />
-                        <input className="rounded border p-2" placeholder="Date" value={editDate} onChange={(e) => setEditDate(e.target.value)} />
-                        <input className="rounded border p-2" placeholder="Description" value={editDescription} onChange={(e) => setEditDescription(e.target.value)} />
-                        <Button onClick={editData}>Save</Button>
-                        <Button variant="outline" onClick={() => setModalEdit(false)}>Cancel</Button>
-                    </div>
-                </div>
-            )}
+      {data.map((e) => (
+        <div key={e.id} className="flex items-center gap-3 border-b py-3">
+          <input
+            type="checkbox"
+            checked={e.status}
+            onChange={() => dispatch(checkTodo(e.id))}
+          />
+          <p className={`flex-1 ${e.status ? 'line-through' : ''}`}>{e.name}</p>
+          <button
+            className="text-blue-600"
+            onClick={() => {
+              setIdx(e.id)
+              setEditName(e.name)
+              setModalEdit(true)
+            }}
+          >
+            Edit
+          </button>
+          <button
+            className="text-red-600"
+            onClick={() => dispatch(deleteTodo(e.id))}
+          >
+            Delete
+          </button>
         </div>
-    )
+      ))}
+
+      {modalAdd && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center">
+          <div className="bg-white text-black p-5 rounded flex flex-col gap-3">
+            <h2>Add todo</h2>
+            <input
+              className="border p-2 rounded"
+              value={addName}
+              onChange={(e) => setAddName(e.target.value)}
+            />
+            <button
+              className="bg-blue-600 text-white p-2 rounded"
+              onClick={() => {
+                dispatch(addTodo({ id: Date.now(), name: addName, status: false }))
+                setAddName('')
+                setModalAdd(false)
+              }}
+            >
+              Save
+            </button>
+            <button onClick={() => setModalAdd(false)}>Cancel</button>
+          </div>
+        </div>
+      )}
+
+      {modalEdit && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center">
+          <div className="bg-white text-black p-5 rounded flex flex-col gap-3">
+            <h2>Edit todo</h2>
+            <input
+              className="border p-2 rounded"
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+            />
+            <button
+              className="bg-blue-600 text-white p-2 rounded"
+              onClick={() => {
+                dispatch(editTodo({ id: idx, name: editName }))
+                setModalEdit(false)
+              }}
+            >
+              Save
+            </button>
+            <button onClick={() => setModalEdit(false)}>Cancel</button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
 }
 
 export default Home
