@@ -1,32 +1,73 @@
-import { createSlice } from '@reduxjs/toolkit'
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
+import axios from 'axios'
+
+const api = 'https://to-dos-api.softclub.tj/api/users'
+
+interface User {
+  id: number
+  name: string
+}
+
+interface NewUser {
+  name: string
+  age: number
+  status: boolean
+}
+
+export const getUsers = createAsyncThunk('todo/getUsers', async () => {
+  try {
+    const {data} = await axios.get(api)
+    return data.data
+  } catch (error) {
+    console.error(error)
+  }
+})
+
+export const deleteData = createAsyncThunk('todo/deleteData', async (id,{dispatch}) => {
+  try {
+    await axios.delete(api+"/"+id)
+    dispatch(getUsers())
+  } catch (error) {
+    console.error(error)
+  }
+})
+
+export const editData = createAsyncThunk('todo/editData',async (user: User, { dispatch }) => {
+  try {
+    await axios.put(`${api}/${user.id}`,user)
+    dispatch(getUsers())
+  } catch (error) {
+    console.error(error)
+  }
+})
+
+
+export const addData = createAsyncThunk('todo/addData', async (user: NewUser, { dispatch }) => {
+  try {
+    await axios.post(api, user)
+    dispatch(getUsers())
+  } catch (error) {
+    console.error(error)
+  }
+})
+
+
+
+
+
+
+
+
 
 const todoSlice = createSlice({
   name: 'todo',
-  initialState: {
-    data: [
-      { id: 1, name: 'Learn React', status: true },
-      { id: 2, name: 'Learn Redux', status: false },
-    ],
-  },
-  reducers: {
-    addTodo: (state, action) => {
-      state.data.push(action.payload)
-    },
-    deleteTodo: (state, action) => {
-      state.data = state.data.filter((e) => e.id !== action.payload)
-    },
-    editTodo: (state, action) => {
-      state.data = state.data.map((e) =>
-        e.id === action.payload.id ? { ...e, ...action.payload } : e
-      )
-    },
-    checkTodo: (state, action) => {
-      state.data = state.data.map((e) =>
-        e.id === action.payload ? { ...e, status: !e.status } : e
-      )
-    },
+  initialState: { data: [] as User[] },   
+  reducers: {},
+  extraReducers: (builder) => {
+    builder.addCase(getUsers.fulfilled, (state, action) => {
+      state.data = action.payload      
+    })
   },
 })
 
-export const { addTodo, deleteTodo, editTodo, checkTodo } = todoSlice.actions
 export default todoSlice.reducer
