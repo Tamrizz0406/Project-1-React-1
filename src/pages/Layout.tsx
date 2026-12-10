@@ -6,6 +6,7 @@ const Layout = () => {
             <nav className="flex gap-5 p-5 bg-gray-200">
                 <Link to="/">Home</Link>
                 <Link to="/about">About</Link>
+                <Link to="/info">Info</Link>
             </nav>
 
             <Outlet />
