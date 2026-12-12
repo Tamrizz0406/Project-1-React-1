@@ -57,9 +57,9 @@ const Zustand = () => {
       </div>
 
       {modalAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="flex items-center justify-center bg-black/50 p-4">
           <form
-            className="w-full max-w-sm flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-xl"
+            className="w-full flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-xl"
             onSubmit={(e) => {
               e.preventDefault();
               addUser({ id: Date.now(), name: name, age: Number(age) });
@@ -102,9 +102,9 @@ const Zustand = () => {
       )}
 
       {modalEdit && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="flex items-center justify-center bg-black/50 p-4">
           <form
-            className="w-full max-w-sm flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-xl"
+            className="w-full flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-xl"
             onSubmit={(e) => {
               e.preventDefault();
               editUser({ id: editId, name: editName, age: Number(editAge) });

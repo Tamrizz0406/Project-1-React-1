@@ -7,7 +7,6 @@ const Layout = () => {
                 <Link to="/">Zustand</Link>
                 <Link to="/redux">Redux</Link>
                 <Link to="/jotai">Jotai</Link>
-                <Link to="/zustand-async">Zustand Async</Link>
             </nav>
             <Outlet />
         </div>
