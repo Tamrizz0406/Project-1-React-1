@@ -4,7 +4,6 @@ import Zustand from "./pages/Zustand"
 import Jotai from "./pages/Jotai"
 import Redux from "./pages/Redux"
 import Layout from "./pages/Layout"
-import ZustandAsync from "./pages/ZustandAsync"
 
 
 
@@ -35,15 +34,6 @@ const App = () => {
             
                     ),
                 },
-                {
-                    path: "zustand-async",
-                    element: (
-                        
-                            <ZustandAsync />
-            
-                    ),
-                },
-                
             ],
         },
     ])
