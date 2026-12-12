@@ -1,9 +1,12 @@
 import { createBrowserRouter, RouterProvider } from "react-router"
 
+import Zustand from "./pages/Zustand"
+import Jotai from "./pages/Jotai"
+import Redux from "./pages/Redux"
 import Layout from "./pages/Layout"
-import Home from "./pages/Home"
-import About from "./pages/About"
-import Info from "./pages/Info"
+import ZustandAsync from "./pages/ZustandAsync"
+
+
 
 
 const App = () => {
@@ -14,21 +17,29 @@ const App = () => {
             children: [
                 {
                     index: true,
-                    element: <Home />,
+                    element: <Zustand />,
                 },
                 {
-                    path: "about",
+                    path: "redux",
                     element: (
                         
-                            <About />
+                            <Redux />
             
                     ),
                 },
                 {
-                   path: "info/:id",
+                    path: "jotai",
                     element: (
                         
-                            <Info />
+                            <Jotai />
+            
+                    ),
+                },
+                {
+                    path: "zustand-async",
+                    element: (
+                        
+                            <ZustandAsync />
             
                     ),
                 },
