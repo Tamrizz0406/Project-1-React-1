@@ -1,7 +1,7 @@
 import { configureStore } from "@reduxjs/toolkit"
-import { usersApi } from "@/pages/users"
+import { todosApi } from "./todos"
 
 export const store = configureStore({
-  reducer: { [usersApi.reducerPath]: usersApi.reducer },
-  middleware: (getDefault) => getDefault().concat(usersApi.middleware),
+  reducer: { [todosApi.reducerPath]: todosApi.reducer },
+  middleware: (getDefault) => getDefault().concat(todosApi.middleware),
 })
